@@ -1,0 +1,42 @@
+# --- Python: Pertemuan 6 (Pyramid Framework) ---
+# Virtual environment (wajib tidak diunggah)
+venv/
+.venv/
+env/
+env*/
+
+# Cache & bytecode Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg
+*.egg-info/
+build/
+dist/
+
+# Database lokal (SQLite jika dipakai saat eksperimen)
+*.sqlite
+*.sqlite3
+
+# Laporan test & coverage
+.coverage
+coverage.xml
+coverage
+htmlcov/
+.pytest_cache/
+.tox/
+nosetests.xml
+
+# Environment & secrets
+.env
+*.log
+
+# File sementara editor / OS
+*~
+.*.sw?
+.sw?
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.sublime-project
+*.sublime-workspace

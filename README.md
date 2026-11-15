@@ -15,6 +15,7 @@ Repository praktikum Pemrograman Web ITERA.
 | 3 | [faridrizkyfauzan_124140210_pertemuan3](faridrizkyfauzan_124140210_pertemuan3) | Praktikum React Basics (7 topik interaktif) + Tugas Aplikasi Manajemen Buku |
 | 4 | [faridrizkyfauzan_124140210_pertemuan4](faridrizkyfauzan_124140210_pertemuan4) | Praktikum Python Dasar (6 topik + 6 latihan) + Tugas BMI, Nilai Mahasiswa & Modul Matematika |
 | 5 | [faridrizkyfauzan_124140210_pertemuan5](faridrizkyfauzan_124140210_pertemuan5) | Praktikum Python OOP (7 berkas hands-on) + Tugas Sistem Manajemen Perpustakaan |
+| 6 | [faridrizkyfauzan_124140210_pertemuan6](faridrizkyfauzan_124140210_pertemuan6) | Praktikum Pyramid Framework (setup, ORM, Alembic, views, routes) + Tugas REST API Manajemen Matakuliah |
 
 ## 🔗 Coba Langsung
 
@@ -525,4 +526,95 @@ Menjalankan `python main.py` di `tugas_perpustakaan/`:
 | Tambah item + katalog tersedia | Peminjaman + pencarian | Denda, abstract class & ringkasan |
 |---|---|---|
 | ![Tambah dan katalog](faridrizkyfauzan_124140210_pertemuan5/screenshots/01-tambah-dan-katalog.png) | ![Peminjaman dan pencarian](faridrizkyfauzan_124140210_pertemuan5/screenshots/02-peminjaman-dan-pencarian.png) | ![Denda dan ringkasan](faridrizkyfauzan_124140210_pertemuan5/screenshots/03-denda-abstract-ringkasan.png) |
+
+---
+
+# Pertemuan 6 - Pyramid Framework
+
+Topik pertemuan ini adalah **Pyramid Framework** — membangun aplikasi
+**RESTful API CRUD** dengan PostgreSQL, SQLAlchemy ORM, dan Alembic, sebagai
+kelanjutan Python OOP (Pertemuan 5). Berbeda dengan pertemuan sebelumnya,
+hasilnya berupa **web service** yang dijalankan dengan `pserve` dan diuji lewat
+HTTP request, bukan program terminal biasa.
+
+```bash
+cd faridrizkyfauzan_124140210_pertemuan6
+
+# 1. Aktifkan virtual environment
+venv\Scripts\Activate.ps1        # Windows PowerShell
+# source venv/bin/activate       # macOS/Linux
+
+# 2. Terapkan migrasi & seeding data awal
+alembic -c development.ini upgrade head
+python -m pyramid_mahasiswa.scripts.initialize_db development.ini
+
+# 3. Jalankan server (http://localhost:6543)
+pserve development.ini --reload
+
+# 4. Di terminal lain: uji seluruh endpoint
+python test_api.py
+```
+
+> Butuh **Python 3.10+** dan **PostgreSQL**. Praktikum ini memakai PostgreSQL
+> 16 via Docker pada port `5433` agar tidak bentrok dengan PostgreSQL lokal.
+
+## Struktur Folder
+
+```
+faridrizkyfauzan_124140210_pertemuan6/
+├── development.ini             # Konfigurasi server dev + koneksi PostgreSQL
+├── production.ini              # Konfigurasi deployment
+├── setup.py                    # Metadata & dependensi package
+├── test_api.py                 # Script pengujian 16 request ke semua endpoint
+├── README.md
+├── .gitignore                  # venv/, __pycache__/, *.sqlite dikecualikan
+├── screenshots/                # Bukti eksekusi
+└── pyramid_mahasiswa/
+    ├── __init__.py             # Entry point WSGI
+    ├── routes.py               # URL Dispatch 10 route
+    ├── alembic/versions/       # 2 revisi migrasi (mahasiswa & matakuliah)
+    ├── models/                 # mahasiswa.py, matakuliah.py, meta.py
+    ├── scripts/initialize_db.py  # Seeding 2 mahasiswa + 4 matakuliah
+    └── views/                  # mahasiswa.py, matakuliah.py (CRUD + validasi)
+```
+
+## Bagian 1 — Praktikum: Modul Mahasiswa
+
+| Lapisan | Berkas | Isi |
+|---|---|---|
+| Setup | `development.ini` | Koneksi `postgresql://pyramid_user@localhost:5433/pyramid_mahasiswa` |
+| Model | `models/mahasiswa.py` | Tabel `mahasiswa`: `id`, `nim` (unique), `nama`, `jurusan`, `tanggal_lahir`, `alamat` + `to_dict()` |
+| Migrasi | `alembic/versions/20261112_create_mahasiswa_table.py` | `op.create_table('mahasiswa', ...)` |
+| Seeding | `scripts/initialize_db.py` | 2 mahasiswa awal (Budi Santoso, Siti Aminah) |
+| Views | `views/mahasiswa.py` | 5 view CRUD dengan validasi & status code |
+| Routes | `routes.py` | 5 route + predikat `request_method` |
+
+## Bagian 2 — Tugas: Modul Matakuliah
+
+| Komponen | Bobot | Implementasi |
+|---|---|---|
+| Model Data & Migrasi Alembic | 30% | `Matakuliah` (`kode_mk` unique, `nama_mk`, `sks` Integer, `semester` Integer) + `to_dict()`, registrasi di `models/__init__.py`, revisi migrasi berantai (`a1b2c3d4e5f6` → `b2c3d4e5f6a7`), seeding 4 mata kuliah |
+| Fungsionalitas API & Routes | 40% | 5 endpoint CRUD lengkap, status code 200/400/404, predikat `request_method` di setiap route |
+| Dokumentasi, Pengujian & PEP 8 | 30% | README lengkap + 4 screenshot, `test_api.py` (16 request), kode lolos **flake8** tanpa peringatan |
+
+**Validasi Matakuliah** (sesuai tips modul — `sks` & `semester` tidak boleh
+nol/negatif):
+
+- Field wajib `kode_mk`, `nama_mk`, `sks`, `semester` → `400` jika kosong
+- `sks` & `semester` harus bilangan bulat **≥ 1** → `400` jika negatif/nol
+- `sks` maks 6, `semester` maks 14
+- `kode_mk` unik → `400` jika duplikat
+- ID tidak ditemukan → `404`
+
+📖 Dokumentasi rinci: [`faridrizkyfauzan_124140210_pertemuan6/README.md`](faridrizkyfauzan_124140210_pertemuan6/README.md)
+
+### Tangkapan Layar — Pertemuan 6
+
+| API Mahasiswa — READ & CREATE | API Mahasiswa — Validasi, UPDATE & DELETE |
+|---|---|
+| ![API Mahasiswa 1](faridrizkyfauzan_124140210_pertemuan6/screenshots/01-api-mahasiswa-read-create.png) | ![API Mahasiswa 2](faridrizkyfauzan_124140210_pertemuan6/screenshots/02-api-mahasiswa-update-delete.png) |
+
+| API Matakuliah (tugas) — CRUD lengkap | Struktur tabel PostgreSQL & migrasi Alembic |
+|---|---|
+| ![API Matakuliah](faridrizkyfauzan_124140210_pertemuan6/screenshots/03-api-matakuliah.png) | ![Struktur DB](faridrizkyfauzan_124140210_pertemuan6/screenshots/04-struktur-database.png) |
 
