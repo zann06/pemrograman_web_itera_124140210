@@ -604,6 +604,30 @@ alembic -c development.ini upgrade head
 
 ---
 
+## Tangkapan Layar (Screenshots)
+
+Bukti eksekusi aplikasi REST API Category-Product:
+
+### 1. Alembic Migration & Database Seeding
+
+Menunjukkan proses migrasi database dengan Alembic (`alembic upgrade head`) dan seeding data awal 3 kategori + 5 produk menggunakan script `initialize_db.py`.
+
+![Migration & Seeding](screenshots/01-migration-seeding.png)
+
+### 2. GET API Endpoints Testing
+
+Testing endpoint `GET /api/v1/categories` dan `GET /api/v1/products` menggunakan `curl`, menampilkan data kategori dan produk lengkap dengan nested relationship (produk menampilkan kategori, kategori bisa menampilkan products).
+
+![GET Endpoints](screenshots/02-get-endpoints.png)
+
+### 3. POST API & Unit Tests
+
+Menunjukkan pembuatan produk baru via `POST /api/v1/products` dengan response `201 Created`, serta hasil eksekusi unit tests dengan **9 tests PASSED** (4 category tests + 5 product tests) menggunakan pytest.
+
+![POST & Tests](screenshots/03-post-unittest.png)
+
+---
+
 ## Referensi
 
 - [SQLAlchemy Documentation](https://docs.sqlalchemy.org/)
